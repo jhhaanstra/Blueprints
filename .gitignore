@@ -5,3 +5,5 @@
 build
 
 postgres_data
+
+.env
