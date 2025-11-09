@@ -16,7 +16,7 @@ public class Blueprint {
 
     private String name;
 
-    @OneToMany(mappedBy = "blueprint", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "blueprint", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Area> areas = new ArrayList<>();
 
     @CreationTimestamp

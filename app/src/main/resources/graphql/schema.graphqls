@@ -1,0 +1,17 @@
+type Blueprint {
+    id: ID!
+    name: String!
+    areas: [Area]!
+}
+
+type Area {
+    id: ID!
+    name: String!
+    blueprint: Blueprint!
+}
+
+# The Root Mutation for the application
+type Mutation {
+    createBlueprint(name: String!) : Blueprint!
+    addArea(name: String!, blueprintId: ID!): Area!
+}
