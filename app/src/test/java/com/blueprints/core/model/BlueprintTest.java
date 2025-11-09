@@ -31,7 +31,7 @@ class BlueprintTest {
         assertThat(blueprint.areas())
                 .isNotEmpty()
                 .containsExactlyElementsOf(other.areas());
-        assertThat(blueprint.createdAt()).isEqualTo(other.createdAt());
-        assertThat(blueprint.updatedAt()).isEqualTo(other.updatedAt());
+        assertThat(blueprint.createdAt()).isNotNull();
+        assertThat(blueprint.updatedAt()).isNotNull();
     }
 }

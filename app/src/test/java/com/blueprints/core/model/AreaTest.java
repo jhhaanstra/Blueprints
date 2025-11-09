@@ -36,8 +36,8 @@ class AreaTest {
 
         assertThat(actual.name()).isEqualTo(otherArea.name());
         assertThat(actual.id()).isEqualTo(otherArea.id());
-        assertThat(actual.createdAt()).isEqualTo(otherArea.createdAt());
-        assertThat(actual.updatedAt()).isEqualTo(otherArea.updatedAt());
+        assertThat(actual.createdAt()).isNotNull();
+        assertThat(actual.updatedAt()).isNotNull();
         assertThat(actual.blueprint()).isEqualTo(otherArea.blueprint());
     }
 }

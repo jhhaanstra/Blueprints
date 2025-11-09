@@ -5,10 +5,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 public class Blueprint {
@@ -60,6 +57,12 @@ public class Blueprint {
 
     public void addArea(String name) {
         areas.add(new Area(this, name));
+    }
+
+    public Optional<Area> getArea(String name) {
+        return areas.stream()
+                .filter(area -> area.name().equals(name))
+                .findFirst();
     }
 
     @Override
