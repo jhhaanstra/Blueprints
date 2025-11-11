@@ -12,6 +12,7 @@ type Area {
 
 type Query {
     blueprints(name: String) : [Blueprint]!
+    blueprintById(id: ID!) : Blueprint!
 }
 
 type Mutation {

@@ -198,6 +198,61 @@ class BlueprintControllerTest {
         }
     }
 
+    @Nested
+    class BlueprintByIdTest {
+
+        @Test
+        void givenExistingId_thenReturnBlueprint() {
+            var blueprint1 = new Blueprint("blueprint-1");
+            repository.save(blueprint1);
+
+            var blueprint2 = new Blueprint("blueprint-2");
+            repository.save(blueprint2);
+
+            var document = String.format("""
+                    query BlueprintById {
+                        blueprintById(id: "%s") {
+                            id
+                            name
+                        }
+                    }
+                    """, blueprint2.id());
+
+            BlueprintDTO response = graphQlClient.document(document)
+                    .execute()
+                    .path("blueprintById")
+                    .entity(BlueprintDTO.class)
+                    .get();
+
+            assertThat(response).isEqualTo(BlueprintDTO.fromBlueprint(blueprint2));
+        }
+
+        @Test
+        void givenNonExistingId_thenDontReturnBlueprint() {
+            var blueprint1 = new Blueprint("blueprint-1");
+            repository.save(blueprint1);
+
+            var blueprint2 = new Blueprint("blueprint-2");
+            repository.save(blueprint2);
+
+            var document = String.format("""
+                    query BlueprintById {
+                        blueprintById(id: "%s") {
+                            id
+                            name
+                        }
+                    }
+                    """, UUID.randomUUID());
+
+            var data = graphQlClient.document(document)
+                    .execute()
+                    .returnResponse()
+                    .getData();
+
+            assertThat(data).isNull();
+        }
+    }
+
     private record BlueprintDTO(UUID id, String name) {
 
         public static BlueprintDTO fromBlueprint(Blueprint blueprint) {

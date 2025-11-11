@@ -47,4 +47,9 @@ public class BlueprintController {
                 .map(repository::findByNameContaining)
                 .orElse(repository.findAll());
     }
+
+    @QueryMapping
+    public Optional<Blueprint> blueprintById(@Argument UUID id) {
+        return repository.findById(id);
+    }
 }
