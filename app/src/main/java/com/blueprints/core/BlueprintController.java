@@ -7,8 +7,12 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
+import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -35,5 +39,12 @@ public class BlueprintController {
 
         return bluePrint.getArea(name)
                 .orElseThrow(() -> new IllegalStateException("Something went wrong storing area with name: " + name));
+    }
+
+    @QueryMapping
+    public List<Blueprint> blueprints(@Argument String name) {
+        return Optional.ofNullable(name)
+                .map(repository::findByNameContaining)
+                .orElse(repository.findAll());
     }
 }

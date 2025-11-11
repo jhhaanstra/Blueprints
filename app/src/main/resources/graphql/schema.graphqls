@@ -10,7 +10,10 @@ type Area {
     blueprint: Blueprint!
 }
 
-# The Root Mutation for the application
+type Query {
+    blueprints(name: String) : [Blueprint]!
+}
+
 type Mutation {
     createBlueprint(name: String!) : Blueprint!
     addArea(name: String!, blueprintId: ID!): Area!

@@ -1,7 +1,9 @@
 package com.blueprints.core;
 
 import com.blueprints.core.jpa.BlueprintJpaRepository;
+import com.blueprints.core.model.Area;
 import com.blueprints.core.model.Blueprint;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +12,10 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.graphql.test.tester.HttpGraphQlTester;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -33,6 +37,11 @@ class BlueprintControllerTest {
     @Autowired
     private HttpGraphQlTester graphQlClient;
 
+    @BeforeEach
+    void resetDatabase() {
+        repository.deleteAll();
+    }
+
     @Test
     void shouldCreateBlueprint() {
         String document = """
@@ -51,7 +60,7 @@ class BlueprintControllerTest {
                 .get();
 
         var stored = repository.findById(response.id()).orElseThrow();
-        assertThat(response).isEqualTo(new BlueprintDTO(stored.id(), stored.name()));
+        assertThat(response).isEqualTo(BlueprintDTO.fromBlueprint(stored));
     }
 
     @Nested
@@ -94,11 +103,112 @@ class BlueprintControllerTest {
 
             blueprint = repository.findById(blueprint.id()).orElseThrow();
             var area = blueprint.getArea(response.name()).orElseThrow();
-            assertThat(response).isEqualTo(new AreaDTO(area.id(), area.name()));
+            assertThat(response).isEqualTo(AreaDTO.fromArea(area));
         }
     }
 
-    private record BlueprintDTO(UUID id, String name) {}
+    @Nested
+    class BlueprintsTest {
 
-    private record AreaDTO(UUID id, String name) {}
+        @Test
+        void shouldReturnAllBlueprints() {
+            var blueprint1 = new Blueprint("blueprint-1");
+            repository.save(blueprint1);
+
+            var blueprint2 = new Blueprint("blueprint-2");
+            repository.save(blueprint2);
+
+            var document = """
+                    query AllBlueprint {
+                        blueprints {
+                            id
+                            name
+                        }
+                    }
+                    """;
+
+            List<BlueprintDTO> response = graphQlClient.document(document)
+                    .execute()
+                    .path("blueprints")
+                    .entityList(BlueprintDTO.class)
+                    .get();
+
+            assertThat(response).containsExactlyElementsOf(List.of(
+                    BlueprintDTO.fromBlueprint(blueprint1),
+                    BlueprintDTO.fromBlueprint(blueprint2)
+            ));
+        }
+
+        @Test
+        void givenSearchTerm_thenReturnAllBlueprintsContainingTerm() {
+            var blueprint1 = new Blueprint("blueprint-1");
+            repository.save(blueprint1);
+
+            var blueprint2 = new Blueprint("blueprint-2");
+            repository.save(blueprint2);
+
+            var blueprint3 = new Blueprint("not-related");
+            repository.save(blueprint3);
+
+            var document = """
+                    query AllBlueprint {
+                        blueprints(name: "blueprint") {
+                            id
+                            name
+                        }
+                    }
+                    """;
+
+            List<BlueprintDTO> response = graphQlClient.document(document)
+                    .execute()
+                    .path("blueprints")
+                    .entityList(BlueprintDTO.class)
+                    .get();
+
+            assertThat(response).containsExactlyElementsOf(List.of(
+                    BlueprintDTO.fromBlueprint(blueprint1),
+                    BlueprintDTO.fromBlueprint(blueprint2)
+            ));
+        }
+
+        @Test
+        void givenNonExistingSearchTerm_thenReturnEmptyList() {
+            var blueprint1 = new Blueprint("blueprint-1");
+            repository.save(blueprint1);
+
+            var blueprint2 = new Blueprint("blueprint-2");
+            repository.save(blueprint2);
+
+            var document = """
+                    query AllBlueprint {
+                        blueprints(name: "non-existing") {
+                            id
+                            name
+                        }
+                    }
+                    """;
+
+            List<BlueprintDTO> response = graphQlClient.document(document)
+                    .execute()
+                    .path("blueprints")
+                    .entityList(BlueprintDTO.class)
+                    .get();
+
+            assertThat(response).isEmpty();
+        }
+    }
+
+    private record BlueprintDTO(UUID id, String name) {
+
+        public static BlueprintDTO fromBlueprint(Blueprint blueprint) {
+            return new BlueprintDTO(blueprint.id(), blueprint.name());
+        }
+    }
+
+    private record AreaDTO(UUID id, String name) {
+
+        public static AreaDTO fromArea(Area area) {
+            return new AreaDTO(area.id(), area.name());
+        }
+    }
 }
